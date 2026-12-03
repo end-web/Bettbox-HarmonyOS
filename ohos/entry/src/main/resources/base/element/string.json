@@ -11,6 +11,10 @@
     {
       "name": "EntryAbility_label",
       "value": "Bettbox"
+    },
+    {
+      "name": "pasteboard_permission_reason",
+      "value": "用于粘贴订阅链接和导入配置"
     }
   ]
 }
