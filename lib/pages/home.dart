@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
@@ -169,9 +171,21 @@ class _HomePageState extends State<HomePage> {
               context: context,
               child: bottomNavigationBar,
             );
+            final clippedPageContent = system.isOhos
+                ? ClipRect(
+                    clipper: _OhosPageContentClipper(
+                      bottomInset:
+                          math.max(MediaQuery.paddingOf(context).bottom, 12.0) +
+                          4.0,
+                    ),
+                    child: pageContent,
+                  )
+                : pageContent;
             bodyWidget = Stack(
               children: [
-                Positioned.fill(child: RepaintBoundary(child: pageContent)),
+                Positioned.fill(
+                  child: RepaintBoundary(child: clippedPageContent),
+                ),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -358,6 +372,22 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+}
+
+class _OhosPageContentClipper extends CustomClipper<Rect> {
+  final double bottomInset;
+
+  const _OhosPageContentClipper({required this.bottomInset});
+
+  @override
+  Rect getClip(Size size) {
+    return Rect.fromLTRB(0, 0, size.width, size.height - bottomInset);
+  }
+
+  @override
+  bool shouldReclip(_OhosPageContentClipper oldClipper) {
+    return bottomInset != oldClipper.bottomInset;
   }
 }
 
