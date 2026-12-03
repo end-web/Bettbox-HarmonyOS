@@ -3,6 +3,7 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
+import 'package:bett_box/widgets/ohos_bottom_nav_bar.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -92,6 +93,21 @@ class _HomePageState extends State<HomePage> {
                   context,
                   navigationItems: navigationItems,
                   currentIndex: currentIndex,
+                )
+              : system.isOhos
+              ? OhosBottomNavBar(
+                  navigationItems: navigationItems,
+                  selectedIndex: currentIndex,
+                  onTabChange: (index) {
+                    globalState.appController.toPage(
+                      navigationItems[index].label,
+                    );
+                  },
+                  onTabReselect: (index) {
+                    globalState.appController.reselectPage(
+                      navigationItems[index].label,
+                    );
+                  },
                 )
               : GoogleBottomNavBar(
                   navigationItems: navigationItems,

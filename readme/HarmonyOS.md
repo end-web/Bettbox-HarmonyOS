@@ -18,6 +18,8 @@ Earlier packages remain in `dist`, and the 1.20.3 Release is available in GitHub
 - VPN extension, native descriptor transfer, gVisor TUN with MTU 1480, and ARM64 `libclash.so`.
 - ARM64 Rust Code Forge library with QuickJS bindings for OHOS.
 - Local configuration import/export, QR image import, system QR scanning, subscription URL activation, and screen wake lock.
+- Clipboard permission declaration and purpose text enable the Flutter HarmonyOS authorization flow for subscription and configuration imports.
+- Native ArkUI floating Tabs use the API 26 immersive material, system symbols, application theme colors, and the existing page selection and reselect actions. Flutter hybrid composition embeds the bar within the page layout and overlay hierarchy.
 - HarmonyOS preferences, storage paths, URL launching, package information, and public device information.
 - Mobile dashboard settings, VPN status and controls, node and iPerf scanner entry points, and touch selection in Code Forge.
 - Background navigation, explicit exit cleanup, VPN extension stop events, and core foreground synchronization.
