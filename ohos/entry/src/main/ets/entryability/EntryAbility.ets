@@ -4,7 +4,6 @@ import { GeneratedPluginRegistrant } from '../plugins/GeneratedPluginRegistrant'
 import BettboxVpnPlugin from '../plugins/BettboxVpnPlugin';
 import BettboxFilePlugin from '../plugins/BettboxFilePlugin';
 import BettboxAppPlugin from '../plugins/BettboxAppPlugin';
-import BettboxTabsPlugin from '../plugins/BettboxTabsPlugin';
 import { AbilityConstant, Want } from '@kit.AbilityKit';
 
 export default class EntryAbility extends FlutterAbility {
@@ -25,7 +24,6 @@ export default class EntryAbility extends FlutterAbility {
     GeneratedPluginRegistrant.registerWith(flutterEngine)
     flutterEngine.getPlugins()?.add(new BettboxVpnPlugin(this.context))
     flutterEngine.getPlugins()?.add(new BettboxFilePlugin(this.context))
-    flutterEngine.getPlugins()?.add(new BettboxTabsPlugin());
     this.appPlugin = new BettboxAppPlugin(this.context);
     flutterEngine.getPlugins()?.add(this.appPlugin);
   }

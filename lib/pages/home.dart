@@ -1,11 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
-import 'package:bett_box/widgets/ohos_bottom_nav_bar.dart';
 import 'package:bett_box/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -96,21 +93,6 @@ class _HomePageState extends State<HomePage> {
                   navigationItems: navigationItems,
                   currentIndex: currentIndex,
                 )
-              : system.isOhos
-              ? OhosBottomNavBar(
-                  navigationItems: navigationItems,
-                  selectedIndex: currentIndex,
-                  onTabChange: (index) {
-                    globalState.appController.toPage(
-                      navigationItems[index].label,
-                    );
-                  },
-                  onTabReselect: (index) {
-                    globalState.appController.reselectPage(
-                      navigationItems[index].label,
-                    );
-                  },
-                )
               : GoogleBottomNavBar(
                   navigationItems: navigationItems,
                   selectedIndex: currentIndex,
@@ -171,21 +153,9 @@ class _HomePageState extends State<HomePage> {
               context: context,
               child: bottomNavigationBar,
             );
-            final clippedPageContent = system.isOhos
-                ? ClipRect(
-                    clipper: _OhosPageContentClipper(
-                      bottomInset:
-                          math.max(MediaQuery.paddingOf(context).bottom, 12.0) +
-                          4.0,
-                    ),
-                    child: pageContent,
-                  )
-                : pageContent;
             bodyWidget = Stack(
               children: [
-                Positioned.fill(
-                  child: RepaintBoundary(child: clippedPageContent),
-                ),
+                Positioned.fill(child: RepaintBoundary(child: pageContent)),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -372,22 +342,6 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-  }
-}
-
-class _OhosPageContentClipper extends CustomClipper<Rect> {
-  final double bottomInset;
-
-  const _OhosPageContentClipper({required this.bottomInset});
-
-  @override
-  Rect getClip(Size size) {
-    return Rect.fromLTRB(0, 0, size.width, size.height - bottomInset);
-  }
-
-  @override
-  bool shouldReclip(_OhosPageContentClipper oldClipper) {
-    return bottomInset != oldClipper.bottomInset;
   }
 }
 

@@ -292,42 +292,12 @@ class CommonScaffoldState extends State<CommonScaffold> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar({required bool useFrostedGlass}) {
-    final colors = context.colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
+  PreferredSizeWidget _buildAppBar() {
     return PreferredSize(
       preferredSize: const Size.fromHeight(kToolbarHeight),
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          if (useFrostedGlass)
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    stops: const [0, 0.55, 1],
-                    colors: [
-                      (isDark
-                              ? colors.surfaceContainerHigh
-                              : colors.surfaceContainerLowest)
-                          .withValues(alpha: 0.94),
-                      colors.surface.withValues(alpha: 0.88),
-                      colors.surfaceContainerLow.withValues(alpha: 0.86),
-                    ],
-                  ),
-                  border: Border(
-                    bottom: BorderSide(
-                      color: Colors.white.withValues(
-                        alpha: isDark ? 0.10 : 0.60,
-                      ),
-                      width: 0.5,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           widget.appBar ??
               ValueListenableBuilder<AppBarState>(
                 valueListenable: _appBarState,
@@ -421,9 +391,7 @@ class CommonScaffoldState extends State<CommonScaffold> {
         builder: (context, ref, _) {
           final isMobileView = ref.watch(isMobileViewProvider);
           return Scaffold(
-            appBar: _buildAppBar(
-              useFrostedGlass: system.isOhos && isMobileView,
-            ),
+            appBar: _buildAppBar(),
             body: body,
             resizeToAvoidBottomInset: true,
             backgroundColor:
