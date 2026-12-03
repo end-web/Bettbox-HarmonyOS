@@ -81,9 +81,12 @@ struct BettboxImmersiveTabs {
         .barHeight(64)
         .barMode(BarMode.Fixed)
         .barOverlap(true)
+        .barBackgroundBlurStyle(BlurStyle.NONE)
+        .barBackgroundColor(Color.Transparent)
         .barFloatingStyle({
           barSideMargin: 16,
           barBottomMargin: 4,
+          maskColor: Color.Transparent,
           maskHeight: 0,
           systemMaterial: new uiMaterial.ImmersiveMaterial({
             style: uiMaterial.ImmersiveStyle.ULTRA_THIN,
