@@ -1,16 +1,16 @@
-# Bettbox 1.20.3 HarmonyOS port
+# Bettbox 1.20.4 HarmonyOS port
 
-This workspace ports mainline 1.20.3+2026120101 to HarmonyOS, using the native integration from community PR #403 as its starting point.
+This workspace ports mainline 1.20.4+2026120101 to HarmonyOS, using the native integration from community PR #403 as its starting point. The nine upstream commits through December 3, 2026, 09:19 China Standard Time are integrated.
 
 ## Delivered build
 
 - Target: Mate 80, HarmonyOS 7, ARM64, SDK API 26.
 - Bundle: `com.appshub.bett_box`.
 - Build mode: Release (Dart AOT), unsigned.
-- Output: `dist/Bettbox-1.20.3-HarmonyOS-arm64-release-unsigned.hap`.
+- Output: `dist/Bettbox-1.20.4-HarmonyOS-arm64-release-unsigned.hap`.
 - Device installation requires signing through the user's sideloading workflow. Release performance and VPN traffic verification on the phone remain pending.
 
-The earlier 1.19.0 download and 1.20.3 Debug build remain in `dist`. Use the Release output listed above for daily use.
+Earlier packages remain in `dist`, and the 1.20.3 Release is available in GitHub release history. Use the 1.20.4 Release output listed above for daily use.
 
 ## Implemented integration
 
@@ -22,6 +22,8 @@ The earlier 1.19.0 download and 1.20.3 Debug build remain in `dist`. Use the Rel
 - Mobile dashboard settings, VPN status and controls, node and iPerf scanner entry points, and touch selection in Code Forge.
 - Background navigation, explicit exit cleanup, VPN extension stop events, and core foreground synchronization.
 - Physical network DNS synchronization, network change events, and IPv6 routes controlled by the IPv6 setting.
+- Foreground refresh continues on HarmonyOS while the application is visible and temporarily inactive, including dashboard data, connection lists, and automatic update tasks.
+- Upstream YAML long-key output and small-window message overlay fixes, with desktop TUN shutdown, Android installer, and Windows signing changes retained in their platform branches.
 
 HarmonyOS displays gVisor and MTU 1480 as fixed values. Settings and search expose the implemented platform capabilities; desktop tray controls, smart auto-stop, system time writes, and system proxy controls retain their supported platform scope.
 
