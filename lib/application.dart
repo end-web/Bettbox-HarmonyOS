@@ -33,6 +33,7 @@ class ApplicationState extends ConsumerState<Application>
   final _pageTransitionsTheme = const PageTransitionsTheme(
     builders: <TargetPlatform, PageTransitionsBuilder>{
       TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.ohos: CupertinoPageTransitionsBuilder(),
       TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
       TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
       TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
@@ -258,7 +259,7 @@ class ApplicationState extends ConsumerState<Application>
 
   @override
   Future<bool> didPopRoute() async {
-    if (!system.isAndroid) return false;
+    if (!system.isMobile) return false;
     final navigator = globalState.navigatorKey.currentState;
     if (navigator == null) return false;
     try {
@@ -319,12 +320,18 @@ class ApplicationState extends ConsumerState<Application>
         ),
       );
     }
-    return AndroidManager(
-      child: TileManager(child: SmartAutoStopManager(child: child)),
-    );
+    if (system.isAndroid) {
+      return AndroidManager(
+        child: TileManager(child: SmartAutoStopManager(child: child)),
+      );
+    }
+    return child;
   }
 
   Widget _buildState(Widget child) {
+    if (system.isOhos) {
+      return AppStateManager(child: ClashManager(child: child));
+    }
     return AppStateManager(
       child: ClashManager(
         child: ConnectivityManager(

@@ -85,7 +85,7 @@ class GlobalState {
   bool isInit = false;
 
   bool get hasMediaUnlockWidget {
-    final widgets = system.isAndroid
+    final widgets = system.isMobile
         ? config.appSetting.mobileDashboardWidgets
         : config.appSetting.desktopDashboardWidgets;
     return widgets.contains(DashboardWidget.mediaUnlock) ||
@@ -93,7 +93,7 @@ class GlobalState {
   }
 
   bool get hasNetworkDetectionWidget {
-    final widgets = system.isAndroid
+    final widgets = system.isMobile
         ? config.appSetting.mobileDashboardWidgets
         : config.appSetting.desktopDashboardWidgets;
     return widgets.contains(DashboardWidget.networkDetection);
@@ -248,6 +248,18 @@ class GlobalState {
       await preferences.saveConfig(config);
     }
     await globalState.migrateOldData(config);
+    if (system.isOhos) {
+      final tun = config.patchClashConfig.tun;
+      if (tun.stack != TunStack.gvisor || tun.mtu != 1480) {
+        config = config.copyWith(
+          patchClashConfig: config.patchClashConfig.copyWith.tun(
+            stack: TunStack.gvisor,
+            mtu: 1480,
+          ),
+        );
+        await preferences.saveConfig(config);
+      }
+    }
     final locale =
         utils.getLocaleForString(config.appSetting.locale) ??
         utils.getSystemLocale();
@@ -372,9 +384,16 @@ class GlobalState {
   }
 
   Future<void> syncVpnState() async {
-    if (!system.isAndroid) return;
+    if (!system.isMobile) return;
     try {
       final actuallyRunning = await service?.getStatus() ?? false;
+      if (system.isOhos &&
+          !actuallyRunning &&
+          isStart &&
+          appController.ref.read(vpnSettingProvider).enable) {
+        await appController.updateStatus(false);
+        return;
+      }
       if (!actuallyRunning || isStart) return;
       await updateStartTime();
       if (!isStart) return;
@@ -462,11 +481,15 @@ class GlobalState {
     UpdateTasks? tasks,
     bool includeVpnService = true,
   ]) async {
-    startTime ??= DateTime.now();
+    if (!system.isOhos) startTime ??= DateTime.now();
     await clashCore.startListener();
     if (includeVpnService) {
-      await service?.startVpn();
+      final started = await service?.startVpn();
+      if (system.isOhos && started != true) {
+        throw StateError('HarmonyOS VPN start failed');
+      }
     }
+    startTime ??= DateTime.now();
     final prefs = await preferences.sharedPreferencesCompleter.future;
     await prefs?.setBool('is_vpn_running', true);
 
@@ -479,7 +502,7 @@ class GlobalState {
   }
 
   Future<void> updateStartTime() async {
-    startTime = await clashLib?.getRunTime();
+    startTime = await (system.isOhos ? clashOhos : clashLib)?.getRunTime();
   }
 
   void updateWakelockState(bool enabled) {
@@ -788,7 +811,7 @@ class GlobalState {
     String? scriptProfile,
     String? scriptPath,
   }) async {
-    final coldStart = service;
+    final coldStart = system.isAndroid ? service : null;
     if (coldStart == null) return;
     try {
       final profile = config.currentProfile;
@@ -1192,7 +1215,7 @@ class GlobalState {
       'external-ui-url': 'https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip',
       'external-ui-name': '',
       'tcp-concurrent': patchConfig.tcpConcurrent,
-      if (!system.isAndroid && patchConfig.interfaceName.isNotEmpty)
+      if (system.isDesktop && patchConfig.interfaceName.isNotEmpty)
         'interface-name': patchConfig.interfaceName,
       'unified-delay': patchConfig.unifiedDelay,
       'ipv6': patchConfig.ipv6,
@@ -1216,17 +1239,21 @@ class GlobalState {
         'device': tun.device,
         if (tun.dnsMode case final dnsMode?) 'dns-mode': dnsMode.name,
         'dns-hijack': tun.dnsHijack,
-        'stack': (AppIdentity.isStandard ? tun.stack : TunStack.mips).name,
+        'stack':
+            (system.isOhos
+                    ? TunStack.gvisor
+                    : (AppIdentity.isStandard ? tun.stack : TunStack.mips))
+                .name,
         'route-address': tun.routeAddress,
         'route-exclude-address': tun.routeExcludeAddress,
-        'auto-route': !system.isAndroid,
-        'auto-detect-interface': !system.isAndroid,
+        'auto-route': system.isDesktop,
+        'auto-detect-interface': system.isDesktop,
         'auto-redirect': system.isLinux,
         if (system.isLinux) 'gso': true,
         'strict-route': tun.strictRoute,
         'endpoint-independent-nat': tun.endpointIndependentNat,
         'disable-icmp-forwarding': tun.disableIcmpForwarding,
-        'mtu': tun.mtu,
+        'mtu': system.isOhos ? 1480 : tun.mtu,
       },
       'geodata-loader': 'memconservative',
       'geodata-mode': false,

@@ -59,8 +59,12 @@ class ClashCore {
   ClashCore._internal() {
     if (system.isAndroid) {
       clashInterface = clashLib!;
-    } else {
+    } else if (system.isOhos) {
+      clashInterface = clashOhos!;
+    } else if (system.isDesktop) {
       clashInterface = clashService!;
+    } else {
+      clashInterface = UnavailableClashHandler();
     }
   }
 

@@ -52,8 +52,7 @@ class WriteToSystemItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    // Hide on Android due to lack of root permissions
-    if (system.isAndroid) {
+    if (system.isMobile) {
       return const SizedBox.shrink();
     }
 
@@ -234,7 +233,7 @@ final ntpItems = <Widget>[
     title: appLocalizations.options,
     items: [
       const NtpStatusItem(),
-      if (!system.isAndroid) const WriteToSystemItem(),
+      if (system.isDesktop) const WriteToSystemItem(),
       const NtpServerItem(),
       const NtpPortItem(),
       const NtpIntervalItem(),

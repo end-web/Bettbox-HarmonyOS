@@ -656,26 +656,28 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     ]);
 
     items.addAll([
-      _SearchItem(
-        title: appLocalizations.smartAutoStop,
-        subtitle: appLocalizations.smartAutoStopDesc,
-        category: otherSettingsCategory,
-        onTap: (context, _) => _pushPage(
-          context,
-          appLocalizations.otherSettings,
-          const OtherSettingView(),
+      if (system.isAndroid || system.isDesktop)
+        _SearchItem(
+          title: appLocalizations.smartAutoStop,
+          subtitle: appLocalizations.smartAutoStopDesc,
+          category: otherSettingsCategory,
+          onTap: (context, _) => _pushPage(
+            context,
+            appLocalizations.otherSettings,
+            const OtherSettingView(),
+          ),
         ),
-      ),
-      _SearchItem(
-        title: appLocalizations.networkMatch,
-        subtitle: appLocalizations.networkMatchHint,
-        category: otherSettingsCategory,
-        onTap: (context, _) => _pushPage(
-          context,
-          appLocalizations.otherSettings,
-          const OtherSettingView(),
+      if (system.isAndroid || system.isDesktop)
+        _SearchItem(
+          title: appLocalizations.networkMatch,
+          subtitle: appLocalizations.networkMatchHint,
+          category: otherSettingsCategory,
+          onTap: (context, _) => _pushPage(
+            context,
+            appLocalizations.otherSettings,
+            const OtherSettingView(),
+          ),
         ),
-      ),
       if (system.isAndroid)
         _SearchItem(
           title: appLocalizations.dozeSuspend,
@@ -751,7 +753,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
             const OtherSettingView(),
           ),
         ),
-      if (!system.isAndroid)
+      if (system.isDesktop)
         _SearchItem(
           title: appLocalizations.trayEnhancement,
           subtitle: appLocalizations.trayEnhancementDesc,
@@ -930,26 +932,28 @@ class _ToolViewState extends ConsumerState<ToolsView> {
 
     final networkCategory = '$configCategory/${appLocalizations.network}';
     items.addAll([
-      _SearchItem(
-        title: 'VPN',
-        subtitle: appLocalizations.vpnEnableDesc,
-        category: networkCategory,
-        onTap: (context, _) => _pushPage(
-          context,
-          appLocalizations.network,
-          const NetworkListView(),
+      if (system.isMobile)
+        _SearchItem(
+          title: 'VPN',
+          subtitle: appLocalizations.vpnEnableDesc,
+          category: networkCategory,
+          onTap: (context, _) => _pushPage(
+            context,
+            appLocalizations.network,
+            const NetworkListView(),
+          ),
         ),
-      ),
-      _SearchItem(
-        title: appLocalizations.allowBypass,
-        subtitle: appLocalizations.allowBypassDesc,
-        category: networkCategory,
-        onTap: (context, _) => _pushPage(
-          context,
-          appLocalizations.network,
-          const NetworkListView(),
+      if (system.isAndroid)
+        _SearchItem(
+          title: appLocalizations.allowBypass,
+          subtitle: appLocalizations.allowBypassDesc,
+          category: networkCategory,
+          onTap: (context, _) => _pushPage(
+            context,
+            appLocalizations.network,
+            const NetworkListView(),
+          ),
         ),
-      ),
       if (system.isDesktop)
         _SearchItem(
           title: appLocalizations.systemProxy,
@@ -983,7 +987,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
             const NetworkListView(),
           ),
         ),
-      if (!system.isAndroid)
+      if (system.isDesktop)
         _SearchItem(
           title: appLocalizations.strictRoute,
           subtitle: appLocalizations.strictRouteDesc,
@@ -1089,12 +1093,13 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         category: ntpCategory,
         onTap: (context, _) => _pushPage(context, 'NTP', const NtpListView()),
       ),
-      _SearchItem(
-        title: appLocalizations.writeToSystem,
-        subtitle: appLocalizations.writeToSystemDesc,
-        category: ntpCategory,
-        onTap: (context, _) => _pushPage(context, 'NTP', const NtpListView()),
-      ),
+      if (system.isDesktop)
+        _SearchItem(
+          title: appLocalizations.writeToSystem,
+          subtitle: appLocalizations.writeToSystemDesc,
+          category: ntpCategory,
+          onTap: (context, _) => _pushPage(context, 'NTP', const NtpListView()),
+        ),
       _SearchItem(
         title: appLocalizations.ntpServer,
         category: ntpCategory,

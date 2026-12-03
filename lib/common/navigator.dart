@@ -115,7 +115,8 @@ class _CleanCupertinoPageRoute<T> extends CupertinoPageRoute<T> {
 
   @override
   AnimationController createAnimationController() {
-    if (defaultTargetPlatform != TargetPlatform.android) {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.ohos) {
       return super.createAnimationController();
     }
     return AnimationController(
@@ -161,7 +162,8 @@ class _CleanCupertinoPageRoute<T> extends CupertinoPageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (defaultTargetPlatform != TargetPlatform.android) {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.ohos) {
       return super.buildTransitions(
         context,
         animation,

@@ -513,7 +513,7 @@ class _ProxyGroupViewState extends ConsumerState<ProxyGroupView> {
         child: GridView.builder(
           key: _getPageStorageKey(),
           controller: _controller,
-          scrollCacheExtent: const ScrollCacheExtent.viewport(1.0),
+          cacheExtent: MediaQuery.sizeOf(context).height,
           padding: EdgeInsets.only(
             top: 8,
             left: 16,

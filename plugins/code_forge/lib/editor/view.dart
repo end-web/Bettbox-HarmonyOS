@@ -334,7 +334,10 @@ class _CodeForgeState extends State<CodeForge>
     MagnifierInfo.empty,
   );
   final MagnifierController _magnifierController = MagnifierController();
-  final _isMobile = Platform.isAndroid || Platform.isIOS;
+  final _isMobile =
+      Platform.isAndroid ||
+      Platform.isIOS ||
+      Platform.operatingSystem == 'ohos';
   final Map<int, Offset> _touches = {};
   final ValueNotifier<Matrix4> _pinchTransform = ValueNotifier(
     Matrix4.identity(),

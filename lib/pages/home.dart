@@ -568,7 +568,7 @@ class HomeBackScope extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (system.isAndroid) {
+    if (system.isMobile) {
       final backBlock = ref.watch(backBlockProvider);
       final currentPage = ref.watch(currentPageLabelProvider);
       final rootPageLabels = ref.watch(

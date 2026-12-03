@@ -267,7 +267,7 @@ class _OutboundStatusChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isStart = ref.watch(runTimeProvider.select((value) => value != null));
     final realTunEnable = ref.watch(realTunEnableProvider);
-    final (tunEnable, systemProxyEnable) = system.isAndroid
+    final (tunEnable, systemProxyEnable) = system.isMobile
         ? ref.watch(
             vpnSettingProvider.select(
               (state) => (state.enable, state.systemProxy),
@@ -285,17 +285,19 @@ class _OutboundStatusChips extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _StatusChip(
-          label: system.isAndroid ? 'VPN' : 'TUN',
-          active: isStart && tunEnable && (system.isAndroid || realTunEnable),
+          label: system.isMobile ? 'VPN' : 'TUN',
+          active: isStart && tunEnable && (system.isMobile || realTunEnable),
           onTap: () =>
-              system.isAndroid ? showVpnSheet(context) : showTunSheet(context),
+              system.isMobile ? showVpnSheet(context) : showTunSheet(context),
         ),
-        const SizedBox(width: 6),
-        _StatusChip(
-          label: appLocalizations.systemProxy,
-          active: isStart && systemProxyEnable,
-          onTap: () => showSystemProxySheet(context),
-        ),
+        if (system.isAndroid || system.isDesktop) ...[
+          const SizedBox(width: 6),
+          _StatusChip(
+            label: appLocalizations.systemProxy,
+            active: isStart && systemProxyEnable,
+            onTap: () => showSystemProxySheet(context),
+          ),
+        ],
       ],
     );
   }

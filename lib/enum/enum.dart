@@ -14,7 +14,8 @@ enum SupportPlatform {
   Windows,
   MacOS,
   Linux,
-  Android;
+  Android,
+  Ohos;
 
   static SupportPlatform get currentPlatform {
     if (system.isWindows) {
@@ -25,6 +26,8 @@ enum SupportPlatform {
       return SupportPlatform.Linux;
     } else if (system.isAndroid) {
       return SupportPlatform.Android;
+    } else if (system.isOhos) {
+      return SupportPlatform.Ohos;
     }
     throw 'invalid platform';
   }
@@ -424,7 +427,7 @@ enum DashboardWidget {
   ),
   vpnButton(
     GridItem(crossAxisCellCount: 4, child: VpnButton()),
-    platforms: [SupportPlatform.Android],
+    platforms: [SupportPlatform.Android, SupportPlatform.Ohos],
   ),
   systemProxyButton(
     GridItem(crossAxisCellCount: 4, child: SystemProxyButton()),
@@ -447,7 +450,7 @@ enum DashboardWidget {
   mediaUnlockSmall(GridItem(crossAxisCellCount: 4, child: MediaUnlockSmall())),
   toolboxShortcut(
     GridItem(crossAxisCellCount: 4, child: ToolboxShortcut()),
-    platforms: [SupportPlatform.Android],
+    platforms: [SupportPlatform.Android, SupportPlatform.Ohos],
   ),
   startButton(
     GridItem(crossAxisCellCount: 4, isDeletable: false, child: StartButton()),

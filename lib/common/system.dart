@@ -37,6 +37,10 @@ class System {
 
   bool get isAndroid => Platform.isAndroid;
 
+  bool get isOhos => Platform.operatingSystem == 'ohos';
+
+  bool get isMobile => isAndroid || isOhos;
+
   bool get isLinux => Platform.isLinux;
 
   Future<bool> revealFile(String path) async {
@@ -99,6 +103,7 @@ class System {
     return switch (Platform.operatingSystem) {
       'macos' => (deviceInfo as MacOsDeviceInfo).majorVersion,
       'android' => (deviceInfo as AndroidDeviceInfo).version.sdkInt,
+      'ohos' => (deviceInfo as OhosDeviceInfo).sdkApiVersion ?? 26,
       'windows' => (deviceInfo as WindowsDeviceInfo).majorVersion,
       String() => 0,
     };
@@ -109,6 +114,10 @@ class System {
       if (isAndroid) {
         final info = await DeviceInfoPlugin().androidInfo;
         return info.model.isNotEmpty ? info.model : info.device;
+      }
+      if (isOhos) {
+        final info = await DeviceInfoPlugin().ohosInfo;
+        return info.marketName ?? info.productModel ?? '';
       }
       final host = Platform.localHostname;
       return host.endsWith('.local')
@@ -528,11 +537,20 @@ class System {
   }
 
   Future<void> back() async {
+    if (isOhos) {
+      await const MethodChannel('bettbox/app')
+          .invokeMethod<void>('moveTaskToBack');
+      return;
+    }
     if (system.isAndroid) await app.moveTaskToBack();
     await window?.hide();
   }
 
   Future<void> exit() async {
+    if (isOhos) {
+      await const MethodChannel('bettbox/app').invokeMethod<void>('exit');
+      return;
+    }
     if (system.isAndroid) await SystemNavigator.pop();
     await window?.close();
   }

@@ -24,6 +24,10 @@ class Service {
   factory Service() => _instance;
 
   Future<dynamic> _handleMethodCall(MethodCall call) async {
+    if (system.isOhos && call.method == 'networkChanged') {
+      await syncOhosDns();
+      clashOhos?.networkChanged();
+    }
     for (final callback in _nativeEventCallbacks) {
       await callback(call.method, call.arguments);
     }
@@ -56,13 +60,32 @@ class Service {
       methodChannel.invokeMethod<bool>('coldStartReady');
 
   Future<bool?> startVpn() async {
-    final options = await clashLib?.getAndroidVpnOptions();
-    return await methodChannel.invokeMethod<bool>('startVpn', {
+    final options = system.isOhos
+        ? await clashOhos?.getAndroidVpnOptions()
+        : await clashLib?.getAndroidVpnOptions();
+    if (system.isOhos) {
+      if (options == null) return false;
+      if (!options.enable) return clashOhos?.startTun(0) ?? false;
+      final fd = await methodChannel.invokeMethod<int>('startVpn', {
+        'data': json.encode(options),
+      });
+      if (fd == null || fd <= 0) return false;
+      try {
+        return clashOhos?.startTun(fd) ?? false;
+      } catch (_) {
+        await methodChannel.invokeMethod<bool>('stopVpn');
+        rethrow;
+      }
+    }
+    return methodChannel.invokeMethod<bool>('startVpn', {
       'data': json.encode(options),
     });
   }
 
-  Future<bool?> stopVpn() => methodChannel.invokeMethod<bool>('stopVpn');
+  Future<bool?> stopVpn() async {
+    if (system.isOhos) clashOhos?.stopTun();
+    return methodChannel.invokeMethod<bool>('stopVpn');
+  }
 
   Future<bool> isSmartStopped() async {
     return await methodChannel.invokeMethod<bool>('isSmartStopped') ?? false;
@@ -73,6 +96,11 @@ class Service {
 
   Future<String?> getCurrentDns() =>
       methodChannel.invokeMethod<String>('getCurrentDns');
+
+  Future<void> syncOhosDns() async {
+    final dns = await getCurrentDns() ?? '';
+    await clashOhos?.updateDns(dns);
+  }
 
   Future<bool> getStatus() async {
     return await methodChannel.invokeMethod<bool>('status') ?? false;
@@ -109,4 +137,4 @@ class Service {
   Future<bool?> resumeCore() => methodChannel.invokeMethod<bool>('resumeCore');
 }
 
-Service? get service => system.isAndroid ? Service() : null;
+Service? get service => system.isMobile ? Service() : null;

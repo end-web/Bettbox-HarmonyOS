@@ -194,7 +194,7 @@ class AppController {
       await globalState.handleStop();
       _ref.read(runTimeProvider.notifier).value = null;
     }
-    if (system.isAndroid) {
+    if (system.isMobile) {
       await clashCore.closeConnections();
       await clashCore.flushFakeIP();
       await clashCore.flushDnsCache();
@@ -1809,6 +1809,9 @@ class AppController {
       if (proxy != null) {
         await proxy!.stopProxy();
       }
+      if (system.isOhos) {
+        await globalState.handleStop();
+      }
       await clashCore.shutdown();
       if (clashService != null) {
         await clashService!.destroy();
@@ -2118,6 +2121,9 @@ class AppController {
         final isInit = await clashCore.isInit;
         if (!isInit) {
           await clashCore.init();
+          if (system.isOhos) {
+            await vpn_service.service?.syncOhosDns();
+          }
           await clashCore.setState(globalState.getCoreState());
         }
       } finally {
@@ -4017,7 +4023,7 @@ class AppController {
     }
 
     _ref.read(appSettingProvider.notifier).value = appSetting.copyWith(
-      dashboardWidgets: system.isAndroid
+      dashboardWidgets: system.isMobile
           ? appSetting.mobileDashboardWidgets
           : appSetting.desktopDashboardWidgets,
     );

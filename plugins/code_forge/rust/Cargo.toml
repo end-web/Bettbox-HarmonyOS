@@ -17,6 +17,9 @@ serde_json = { version = "1", features = ["preserve_order"] }
 [target.'cfg(target_os = "android")'.dependencies]
 rquickjs = { version = "0.14", default-features = false, features = ["bindgen"] }
 
+[target.'cfg(target_env = "ohos")'.dependencies]
+rquickjs = { version = "0.14", default-features = false, features = ["bindgen"] }
+
 [profile.release]
 opt-level = "s"
 lto = true

@@ -1,3 +1,5 @@
+> **HarmonyOS 移植版**：安装包见 [GitHub Releases](https://github.com/end-web/Bettbox-HarmonyOS/releases/latest)，构建与发布说明见 [HarmonyOS 文档](readme/HarmonyOS.md)。仓库为私有，下载时请登录授权账号。
+
 <h4 align="right">
   <strong>简体中文</strong> | <a href="readme/README_en.md">English</a> | <a href="readme/README_ru.md">Русский</a> | <a href="readme/README_fa.md">فارسی</a> | <a href="readme/README_ja.md">日本語</a> | <a href="readme/README_ko.md">한국어</a>
 </h4>

@@ -183,7 +183,7 @@ class _IperfPageState extends ConsumerState<IperfPage>
 
   late _IperfMode _mode =
       _lastMode ??
-      (system.isAndroid && !globalState.isAndroidTV
+      (system.isMobile && !globalState.isAndroidTV
           ? _IperfMode.client
           : _IperfMode.server);
   final _address = TextEditingController();
@@ -204,7 +204,7 @@ class _IperfPageState extends ConsumerState<IperfPage>
   final _sessionUpload = <(double, double)>[];
   final _sessionDownload = <(double, double)>[];
 
-  bool get _canScan => system.isAndroid && !globalState.isAndroidTV;
+  bool get _canScan => system.isMobile && !globalState.isAndroidTV;
 
   @override
   void initState() {
@@ -281,10 +281,12 @@ class _IperfPageState extends ConsumerState<IperfPage>
   }
 
   Future<void> _scan() async {
-    final value = await BaseNavigator.push<String>(
-      context,
-      ScanPage(accept: (_) => true),
-    );
+    final value = system.isOhos
+        ? await picker.scanOhosQrCode()
+        : await BaseNavigator.push<String>(
+            context,
+            ScanPage(accept: (_) => true),
+          );
     if (!mounted || value == null) return;
     final target = parseIperfLink(value);
     if (target == null) {

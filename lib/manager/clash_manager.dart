@@ -41,7 +41,7 @@ class _ClashContainerState extends ConsumerState<ClashManager>
   void initState() {
     super.initState();
     clashMessage.addListener(this);
-    if (system.isAndroid) {
+    if (system.isMobile) {
       globalState.backgroundMode.addListener(_syncForeground);
       unawaited(clashCore.preload().then((_) => _syncForeground()));
     }
@@ -68,6 +68,12 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     ref.listenManual(coreStateProvider, (prev, next) async {
       if (prev != next) {
         await clashCore.setState(next);
+        if (system.isOhos &&
+            prev != null &&
+            prev.vpnProps.enable != next.vpnProps.enable &&
+            globalState.isStart) {
+          await globalState.appController.restartCore();
+        }
       }
     });
     ref.listenManual(updateParamsProvider, (prev, next) {

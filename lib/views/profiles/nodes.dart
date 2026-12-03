@@ -215,10 +215,12 @@ class AddNodeView extends StatelessWidget {
   }
 
   Future<void> _handleScan(BuildContext context) async {
-    final text = await BaseNavigator.push<String>(
-      context,
-      ScanPage(accept: (_) => true),
-    );
+    final text = system.isOhos
+        ? await picker.scanOhosQrCode()
+        : await BaseNavigator.push<String>(
+            context,
+            ScanPage(accept: (_) => true),
+          );
     if (text == null || !context.mounted) return;
     await _import(context, text);
   }
@@ -362,7 +364,7 @@ class AddNodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scannable = system.isAndroid && !globalState.isAndroidTV;
+    final scannable = system.isMobile && !globalState.isAndroidTV;
     final divider = _buildDivider(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

@@ -410,7 +410,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
       body: SlidePages(
         index: showNodes ? 1 : 0,
         animate: animate,
-        scrollable: !(system.isAndroid && nodesEmpty && !showNodes),
+        scrollable: !(system.isMobile && nodesEmpty && !showNodes),
         onChanged: _handleSlideChanged,
         children: [_buildProfiles(), const NodesBody()],
       ),
@@ -433,7 +433,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         final topLevel = profiles
             .where((profile) => !folded.contains(profile.id))
             .length;
-        final columns = system.isAndroid
+        final columns = system.isMobile
             ? 1
             : topLevel < profilesSelectorState.columns
             ? topLevel

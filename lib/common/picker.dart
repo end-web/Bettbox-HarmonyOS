@@ -3,15 +3,31 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:bett_box/plugins/ohos_file.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Picker {
+  static const _ohosFiles = MethodChannel('bettbox/files');
+
+  Future<String?> scanOhosQrCode() =>
+      const MethodChannel('bettbox/app').invokeMethod<String>('scanQrCode');
+
   Future<List<PlatformFile>?> pickerFiles({
     bool allowMultiple = true,
     List<String>? allowedExtensions,
   }) async {
+    if (system.isOhos) {
+      final paths = await _ohosFiles.invokeListMethod<String>('pickFiles', {
+        'allowMultiple': allowMultiple,
+        'extensions': allowedExtensions,
+      });
+      return paths == null || paths.isEmpty
+          ? null
+          : paths.map(OhosPlatformFile.new).toList();
+    }
     final useCustom =
         !system.isAndroid &&
         allowedExtensions != null &&
@@ -56,6 +72,12 @@ class Picker {
         name = '$name.${allowedExtensions.first}';
       }
     }
+    if (system.isOhos) {
+      return _ohosFiles.invokeMethod<String>('saveFile', {
+        'name': name,
+        'bytes': bytes,
+      });
+    }
     if (system.isMacOS) {
       await FilePicker.skipEntitlementsChecks();
     }
@@ -76,6 +98,12 @@ class Picker {
   }
 
   Future<String?> pickerConfigQRCode() async {
+    if (system.isOhos) {
+      final image = await pickerFile(
+        allowedExtensions: ['png', 'jpg', 'jpeg', 'webp'],
+      );
+      return image == null ? null : decodeProfileUrlFromQrImage(image.path!);
+    }
     final xFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (xFile == null) {
       return null;

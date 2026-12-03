@@ -93,7 +93,9 @@ class AddProfileView extends StatelessWidget {
       );
       return;
     }
-    final url = await BaseNavigator.push<String>(context, const ScanPage());
+    final url = system.isOhos
+        ? await picker.scanOhosQrCode()
+        : await BaseNavigator.push<String>(context, const ScanPage());
     if (url != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _handleAddProfileFormURL(url);

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:bett_box/plugins/clipboard_ext.dart';
 import 'package:bett_box/plugins/service.dart';
+import 'package:bett_box/plugins/ohos_wakelock.dart';
+import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
 import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +19,9 @@ import 'models/models.dart';
 Future<void> main(List<String> args) async {
   globalState.isService = false;
   WidgetsFlutterBinding.ensureInitialized();
+  if (system.isOhos) {
+    WakelockPlusPlatformInterface.instance = OhosWakelock();
+  }
 
   if (system.isDesktop &&
       (args.contains('--exit') || args.contains('--restart'))) {

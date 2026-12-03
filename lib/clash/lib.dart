@@ -18,7 +18,9 @@ class ClashLib extends ClashHandlerInterface with AndroidClashInterface {
   final _receiverPort = ReceivePort();
 
   ClashLib._internal()
-    : _clashFFI = ClashFFI(DynamicLibrary.open('libmeta.so')) {
+    : _clashFFI = ClashFFI(
+        DynamicLibrary.open(system.isOhos ? 'libclash.so' : 'libmeta.so'),
+      ) {
     _clashFFI.initNativeApiBridge(NativeApi.initializeApiDLData);
     _receiverPort.listen((message) {
       if (message is String) {
@@ -84,4 +86,31 @@ class ClashLib extends ClashHandlerInterface with AndroidClashInterface {
   }
 }
 
+class ClashOhos extends ClashLib {
+  static ClashOhos? _ohosInstance;
+
+  ClashOhos._internal() : super._internal();
+
+  factory ClashOhos() => _ohosInstance ??= ClashOhos._internal();
+
+  bool startTun(int fd) {
+    if (_clashFFI.startTUN(fd, nullptr) == 0) {
+      throw StateError('HarmonyOS TUN start failed');
+    }
+    return true;
+  }
+
+  void stopTun() => _clashFFI.stopTun();
+
+  void networkChanged() => _clashFFI.networkChanged();
+
+  @override
+  bool destroy() {
+    stopTun();
+    return true;
+  }
+}
+
 ClashLib? get clashLib => system.isAndroid ? ClashLib() : null;
+
+ClashOhos? get clashOhos => system.isOhos ? ClashOhos() : null;

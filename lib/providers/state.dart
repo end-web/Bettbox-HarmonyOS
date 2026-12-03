@@ -178,7 +178,10 @@ UpdateParams updateParams(Ref ref) {
               bypassPrivateRouteAddress: realBypassPrivateRouteAddress,
             )
             .copyWith(
-              stack: AppIdentity.isStandard ? state.tun.stack : TunStack.mips,
+              stack: system.isOhos
+                  ? TunStack.gvisor
+                  : (AppIdentity.isStandard ? state.tun.stack : TunStack.mips),
+              mtu: system.isOhos ? 1480 : state.tun.mtu,
             ),
         allowLan: state.allowLan,
         findProcessMode: state.findProcessMode,
@@ -301,7 +304,7 @@ NavigationState navigationState(Ref ref) {
 DashboardState dashboardState(Ref ref) {
   final dashboardWidgets = ref.watch(
     appSettingProvider.select(
-      (state) => system.isAndroid
+      (state) => system.isMobile
           ? state.mobileDashboardWidgets
           : state.desktopDashboardWidgets,
     ),

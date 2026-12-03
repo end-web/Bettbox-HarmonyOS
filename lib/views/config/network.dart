@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 bool showVpnRestartTip(WidgetRef ref) {
-  if (!system.isAndroid) return false;
+  if (!system.isMobile) return false;
   final isVpnEnabled = ref.read(vpnSettingProvider).enable;
   final isCoreRunning = ref.read(runTimeProvider) != null;
   if (!isVpnEnabled || !isCoreRunning) return false;
@@ -283,6 +283,12 @@ class TunStackItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    if (system.isOhos) {
+      return ListItem(
+        title: Text(appLocalizations.stackMode),
+        subtitle: const Text('gvisor'),
+      );
+    }
     final stack = ref.watch(
       patchClashConfigProvider.select((state) => state.tun.stack),
     );
@@ -455,6 +461,9 @@ class MtuItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    if (system.isOhos) {
+      return const ListItem(title: Text('MTU'), subtitle: Text('1480'));
+    }
     final mtu = ref.watch(
       patchClashConfigProvider.select((state) => state.tun.mtu),
     );
@@ -717,7 +726,7 @@ class NetworkListView extends ConsumerWidget {
         system.isAndroid &&
         ref.watch(vpnSettingProvider.select((state) => state.systemProxy));
     final networkItems = [
-      if (system.isAndroid) ...generateSection(items: const [VPNItem()]),
+      if (system.isMobile) ...generateSection(items: const [VPNItem()]),
       if (system.isAndroid)
         ...generateSection(
           title: 'VPN',
@@ -736,7 +745,7 @@ class NetworkListView extends ConsumerWidget {
         title: appLocalizations.options,
         items: [
           if (system.isDesktop) const TUNItem(),
-          if (!system.isAndroid) const StrictRouteItem(),
+          if (system.isDesktop) const StrictRouteItem(),
           const IcmpForwardingItem(),
           if (system.isDesktop) const DnsHijackItem(),
           const EndpointIndependentNatItem(),

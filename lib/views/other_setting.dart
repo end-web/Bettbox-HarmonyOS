@@ -754,7 +754,7 @@ class _OtherSettingViewState extends State<OtherSettingView>
   @override
   Widget build(BuildContext context) {
     List<Widget> items = [
-      const SmartAutoStopSection(),
+      if (system.isAndroid || system.isDesktop) const SmartAutoStopSection(),
       if (system.isAndroid) const DozeSuspendItem(),
       if (system.isAndroid) const QuickResponseItem(),
       if (system.isAndroid) const StoreFixItem(),
@@ -762,7 +762,7 @@ class _OtherSettingViewState extends State<OtherSettingView>
       const DisableQuicSection(),
       if (system.isAndroid) const HighPriorityNotificationItem(),
       if (system.isAndroid) const NetworkSpeedNotificationItem(),
-      if (!system.isAndroid) const TraySection(),
+      if (system.isDesktop) const TraySection(),
       if (system.isWindows) const HighPriorityItem(),
       if (system.isWindows) const NetworkFixItem(),
       if (system.isDesktop) const CloseConnectionsItem(),
